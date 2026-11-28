@@ -1,0 +1,25 @@
+# Exécuter la démonstration mobile
+
+1. Sur le Mac, utiliser Python 3.14.6 puis exécuter `uv sync --locked` à la racine du dépôt. Réutiliser Appium 4.0.2, XCUITest 13.1.0 et WDA 17.0.2 du POC.
+2. Brancher et déverrouiller l’iPhone physique avec le mode développeur actif et la build Release `fr.unqualifiable.demoMobile` installée.
+3. Ajouter Appium au `PATH` et exporter `APPIUM_HOME` et `DEMO_PHONE_UDID`. Le lanceur accepte aussi un fichier shell local via `DEMO_ENV_FILE`. Conserver ce fichier hors de Git.
+4. Ouvrir le projet WDA via `appium driver run xcuitest open-wda`. Dans Xcode, sélectionner **WebDriverAgentRunner** et l’iPhone, lancer **Product → Test** et laisser le runner actif.
+5. Lancer une première exécution, puis la série de trois.
+
+```sh
+tools/demo-mobile/demo.sh test
+tools/demo-mobile/demo.sh validate
+```
+
+Le lanceur utilise le relais USB historique sur `127.0.0.1:18100` vers WDA (port 8100 sur l’iPhone). Il vérifie WDA avant de démarrer Appium sur `127.0.0.1:14723`. Les deux ports locaux doivent être libres au lancement. Il ferme ses processus à la sortie et s’arrête au premier échec. Les rapports `output.xml`, `log.html` et `report.html` sont disponibles par exécution, avec les journaux des services dans le même dossier sous `results/demo-mobile/`. L’export local `DEMO_OUTPUT_DIR` permet de choisir la destination.
+
+Pour la démonstration filmée, ouvrir **Fichier → Nouvel enregistrement vidéo** dans QuickTime Player, choisir l’iPhone comme source vidéo et vérifier que son écran s’affiche en direct. Laisser l’aperçu ouvert pendant `tools/demo-mobile/demo.sh test`. L’enregistrement est facultatif.
+
+## Contrôles hors appareil
+
+```sh
+uv run --locked --no-sync robotcode analyze code tests/mobile resources/mobile variables/mobile
+uv run --locked --no-sync robotcode robot --dryrun --outputdir results/demo-mobile/dryrun tests/mobile
+```
+
+En cas de WDA indisponible, vérifier le câble, le déverrouillage, l’appairage et l’état du runner dans Xcode avant de relancer. Pour un échec du scénario, ouvrir le journal Robot et la capture du teardown dans le dossier de l’exécution.
