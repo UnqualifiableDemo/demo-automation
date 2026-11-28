@@ -1,9 +1,27 @@
 # demo-automation
 
-Socle Robot Framework pour les tests transverses. Le scénario V1 contrôle le compteur Flutter POC installé sur un iPhone via Appium et WebDriverAgent.
+La V1 automatise la création d’un client dans l’application Flutter `demo-mobile` sur iPhone physique. MOB‑01 saisit le formulaire, enregistre le client et retrouve sa carte par e-mail. Le scénario combine plusieurs stratégies de localisation iOS avec Robot Framework et AppiumLibrary.
 
-Sur le MacBook Pro, utiliser Python 3.14.6 et uv existants. Depuis le dépôt, créer l’environnement du projet à partir du verrou validé avec `uv sync --locked`, puis vérifier les versions avec `uv run --locked --no-sync robotcode discover info`. Le nom interne `rf-hybrid-demo` dans les fichiers Python est conservé pour reprendre le manifeste et le verrou à l’identique.
+## Exécuter la démonstration
 
-`tests/` contient les suites, `resources/` et `variables/` accueillent les futurs éléments partagés, `tools/` contient les scripts et `docs/` les procédures. L’exécution USB se fait sur le Mac connecté à l’iPhone, notamment l’iMac de démonstration. L’automatisation cible le bundle installé et ses identifiants d’accessibilité.
+Avec Python 3.14.6 et uv, depuis la racine du dépôt :
 
-[Installation locale et exécution du POC](docs/poc-ios.md)
+```sh
+uv sync --locked
+uv run --locked --no-sync robotcode discover info
+```
+
+Installer la build iOS Release signée de `demo-mobile`, préparer les paramètres locaux et démarrer WebDriverAgent manuellement depuis Xcode. Le lanceur démarre le relais USB et Appium, exécute MOB‑01 et conserve les rapports sous `results/demo-mobile/`.
+
+```sh
+tools/demo-mobile/demo.sh test
+tools/demo-mobile/demo.sh validate
+```
+
+Le scénario métier est dans `tests/mobile/`, les mots-clés dans `resources/mobile/` et les sélecteurs et paramètres dans `variables/mobile/`. Le projet conserve le nom interne `rf-hybrid-demo` dans son manifeste Python et son verrou.
+
+- [Guide d’exécution](docs/run-mobile-demo.md)
+- [Versions compatibles](docs/compatibility.md)
+- [Stratégies de localisation](docs/locator-strategies.md)
+- [Bilan de qualification](docs/automation-mobile-v1.md)
+- [Rejeu du POC compteur historique](docs/poc-ios.md)

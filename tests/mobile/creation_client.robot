@@ -1,11 +1,13 @@
 Language: fr
 
 *** Paramètres ***
+Documentation    Parcours de création d’un client sur iPhone.
 Ressource    ../../resources/mobile/navigation.resource
 Ressource    ../../resources/mobile/formulaire.resource
 Ressource    ../../resources/mobile/clients.resource
 Mise en place de test    Ouvrir une session sur l’application clients
 Démontage de test    Fermer la session de l’application clients
+
 
 *** Variables ***
 ${NOM_CLIENT}    Martin
@@ -14,8 +16,10 @@ ${COURRIEL_CLIENT}    camille@example.test
 ${TELEPHONE_CLIENT}    0612345678
 ${VILLE_CLIENT}    Paris
 
+
 *** Cas de test ***
-MOB-01 Créer un nouveau client
+MOB-01 Créer un nouveau client    # robocop: off=LEN06
+    [Documentation]    Vérifie la création du client et sa présence dans la liste après enregistrement.
     La liste des clients doit être vide
     Le compteur de clients doit valoir    0
     Ouvrir le formulaire de création

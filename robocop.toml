@@ -1,0 +1,7 @@
+[lint]
+# Les mots-clés métier et les en-têtes suivent la typographie française.
+configure = ["NAME02.convention=first_word_capitalized"]
+ignore = ["NAME05", "NAME06", "NAME18"]
+
+[lint.per-file-ignores]
+"tests/poc-mobile/compteur.robot" = ["DOC01", "DOC02", "DOC03", "SPC03"]

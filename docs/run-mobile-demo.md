@@ -1,6 +1,6 @@
 # Exécuter la démonstration mobile
 
-1. Sur le Mac, utiliser Python 3.14.6 puis exécuter `uv sync --locked` à la racine du dépôt. Réutiliser Appium 4.0.2, XCUITest 13.1.0 et WDA 17.0.2 du POC.
+1. Sur le Mac, utiliser Python 3.14.6 puis exécuter `uv sync --locked` à la racine du dépôt. Réutiliser Node.js 26.10.0, Appium 4.0.2, XCUITest 13.1.0 et WDA 17.0.2 du POC.
 2. Brancher et déverrouiller l’iPhone physique avec le mode développeur actif et la build Release `fr.unqualifiable.demoMobile` installée.
 3. Ajouter Appium au `PATH` et exporter `APPIUM_HOME` et `DEMO_PHONE_UDID`. Le lanceur accepte aussi un fichier shell local via `DEMO_ENV_FILE`. Conserver ce fichier hors de Git.
 4. Ouvrir le projet WDA via `appium driver run xcuitest open-wda`. Dans Xcode, sélectionner **WebDriverAgentRunner** et l’iPhone, lancer **Product → Test** et laisser le runner actif.
@@ -18,8 +18,9 @@ Pour la démonstration filmée, ouvrir **Fichier → Nouvel enregistrement vidé
 ## Contrôles hors appareil
 
 ```sh
-uv run --locked --no-sync robotcode analyze code tests/mobile resources/mobile variables/mobile
-uv run --locked --no-sync robotcode robot --dryrun --outputdir results/demo-mobile/dryrun tests/mobile
+DEMO_PHONE_UDID=dry-run uv run --locked --no-sync robotcode analyze code tests resources variables
+uv run --locked --no-sync robocop check --no-cache tests resources variables
+DEMO_PHONE_UDID=dry-run uv run --locked --no-sync robotcode robot --dryrun --outputdir results/demo-mobile/dryrun tests
 ```
 
 En cas de WDA indisponible, vérifier le câble, le déverrouillage, l’appairage et l’état du runner dans Xcode avant de relancer. Pour un échec du scénario, ouvrir le journal Robot et la capture du teardown dans le dossier de l’exécution.

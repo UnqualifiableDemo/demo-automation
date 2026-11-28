@@ -1,5 +1,9 @@
 Language: fr
 
+*** Paramètres ***
+Documentation    Sélecteurs natifs iOS utilisés par MOB-01.
+
+
 *** Variables ***
 ${COMPTEUR_CLIENTS}    accessibility_id=clients_count
 ${LISTE_VIDE}          accessibility_id=empty_clients_message
