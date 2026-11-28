@@ -21,7 +21,7 @@ Le compteur de clients doit valoir
 Retrouver le client par son adresse e-mail
     [Documentation]    Renvoie le suffixe du nœud e-mail trouvé par prédicat.
     [Arguments]    ${courriel}
-    ${litteral}=    Evaluate    json.dumps($courriel, ensure_ascii=False)    modules=json
+    ${litteral}=    Convertir en littéral de prédicat    ${courriel}
     VAR    ${selecteur}=    predicate=name BEGINSWITH "${PREFIXE_COURRIEL_CLIENT}" AND label == ${litteral}
     Attendre la visibilité du contrôle    ${selecteur}
     ${elements}=    Get Webelements    ${selecteur}
@@ -32,16 +32,40 @@ Retrouver le client par son adresse e-mail
     Should Not Be Empty    ${id}
     RETURN    ${id}
 
-La carte doit afficher les informations du client
-    [Documentation]    Vérifie le nom, l’e-mail et le résumé de la carte.
-    [Arguments]    ${id}    ${nom_complet}    ${courriel}    ${telephone}    ${ville}
-    VAR    ${carte}=    xpath=//*[@name="client_card_${id}"]
-    Attendre la visibilité du contrôle    ${carte}
+La carte doit afficher l’identité du client
+    [Documentation]    Vérifie la carte, le nom complet et l’e-mail affichés pour l’identifiant.
+    [Arguments]    ${id}    ${nom_complet}    ${courriel}
+    Attendre la visibilité du contrôle    xpath=//*[@name="client_card_${id}"]
     Contrôler un attribut textuel    accessibility_id=client_name_${id}    value    ${nom_complet}
     Contrôler un attribut textuel    accessibility_id=client_email_${id}    value    ${courriel}
-    ${details}=    Get Element Attribute    ${carte}    label
-    Should Contain    ${details}    PROFESSIONNEL
+
+La carte doit afficher les coordonnées du client
+    [Documentation]    Vérifie le type en majuscules, le téléphone et la ville dans le résumé de la carte.
+    [Arguments]    ${id}    ${type}    ${telephone}    ${ville}
+    ${details}=    Lire le résumé de la carte    ${id}
+    ${type_affiche}=    Convert To Upper Case    ${type}
+    Should Contain    ${details}    ${type_affiche}
     Should Contain    ${details}    ${telephone}
     Should Contain    ${details}    ${ville}
-    Should Contain    ${details}    Notifications par e-mail : oui
-    Should Contain    ${details}    Notifications par SMS : non
+
+La carte doit afficher les préférences de communication
+    [Documentation]    Vérifie les préférences e-mail et SMS (« oui » ou « non ») dans le résumé de la carte.
+    [Arguments]    ${id}    ${notifications_courriel}    ${notifications_sms}
+    ${details}=    Lire le résumé de la carte    ${id}
+    ${courriel_affiche}=    Libellé d’une préférence    ${notifications_courriel}
+    ${sms_affiche}=    Libellé d’une préférence    ${notifications_sms}
+    Should Contain    ${details}    Notifications par e-mail : ${courriel_affiche}
+    Should Contain    ${details}    Notifications par SMS : ${sms_affiche}
+
+Lire le résumé de la carte
+    [Documentation]    Renvoie le libellé de la carte, qui regroupe type, coordonnées et préférences.
+    [Arguments]    ${id}
+    ${details}=    Get Element Attribute    xpath=//*[@name="client_card_${id}"]    label
+    RETURN    ${details}
+
+Libellé d’une préférence
+    [Documentation]    Traduit une préférence booléenne en « oui » ou « non » comme sur la carte.
+    [Arguments]    ${active}
+    Should Be True    isinstance($active, bool)    Préférence booléenne attendue : ${active}.
+    IF    $active    RETURN    oui
+    RETURN    non

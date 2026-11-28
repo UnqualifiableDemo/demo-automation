@@ -66,6 +66,12 @@ Atteindre un contrôle par défilement
     END
     Attendre la visibilité du contrôle    ${selecteur}
 
+Convertir en littéral de prédicat
+    [Documentation]    Entoure le texte de guillemets et échappe les caractères spéciaux pour un prédicat iOS.
+    [Arguments]    ${texte}
+    ${litteral}=    Evaluate    json.dumps($texte, ensure_ascii=False)    modules=json
+    RETURN    ${litteral}
+
 Exiger un seul élément
     [Documentation]    Renvoie le résultat unique ou échoue avec le contexte.
     [Arguments]    ${elements}    ${description}

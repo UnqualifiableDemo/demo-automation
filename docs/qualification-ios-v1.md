@@ -1,5 +1,7 @@
 # Qualification iOS V1
 
+> Copie de référence du document du dépôt `demo-mobile`. Les captures et le design restent dans ce dépôt et ne sont pas dupliqués ici.
+
 ## Déploiement et contrôles développeur
 
 | Contrôle | Résultat |
@@ -41,9 +43,25 @@ L’appel direct de masquage du clavier a laissé le clavier affiché. Le glisse
 
 ## Revue visuelle
 
-Les captures sur iPhone 14 Pro montrent le fond papier, les bandeaux encre avec filet or, les boutons or à angles droits, les champs à bordure fine, les séparateurs et la typographie Jost. Les actions restent visibles au-dessus du clavier. Le défilement rend accessibles les contrôles sous la ligne de flottaison. La carte est découpée à la limite de sa zone pendant les deux glissements et l’action révélée reste lisible. Le dialogue affiche le nom et les deux actions. La revue des écrans capturés est conforme aux adaptations mobiles documentées. [Design system](design-system.md) · [Adaptations mobiles](mobile-design-adaptations.md) · [Captures iOS](captures/ios/README.md)
+Les captures sur iPhone 14 Pro montrent le fond papier, les bandeaux encre avec filet or, les boutons or à angles droits, les champs à bordure fine, les séparateurs et la typographie Jost. Les actions restent visibles au-dessus du clavier. Le défilement rend accessibles les contrôles sous la ligne de flottaison. La carte est découpée à la limite de sa zone pendant les deux glissements et l’action révélée reste lisible. Le dialogue affiche le nom et les deux actions. La revue des écrans capturés est conforme aux adaptations mobiles documentées. [Design system](https://github.com/UnqualifiableDemo/demo-mobile/blob/v1.0.0/docs/design-system.md) · [Adaptations mobiles](https://github.com/UnqualifiableDemo/demo-mobile/blob/v1.0.0/docs/mobile-design-adaptations.md) · [Captures iOS](https://github.com/UnqualifiableDemo/demo-mobile/blob/v1.0.0/docs/captures/ios/README.md) (dépôt `demo-mobile`)
 
 
 ## Verdict
 
 **GO pour le développement des tests Robot Framework dans `demo-automation`.** La build Release fonctionne sur iPhone physique. Les contrôles interactifs du parcours sont identifiables et les états métier peuvent être vérifiés après action. Le contrat documente les sélecteurs testés, le geste de fermeture du clavier et le changement de type du menu. Les huit tests Flutter passent. La qualification a utilisé la build V1 existante et les mécanismes du POC.
+
+## Requalification de la build 1.0.0+2 — 28 novembre 2026
+
+| Contrôle | Résultat |
+|---|---|
+| Manifeste | `version: 1.0.0+2`, sans autre modification du code, des ressources ou du thème |
+| `dart format lib test` | 11 fichiers contrôlés, 0 modifié |
+| `flutter analyze` | Aucun problème |
+| `flutter test` | 8 tests réussis |
+| Verrou | `flutter pub get --enforce-lockfile --offline` réussi, `pubspec.lock` identique octet par octet |
+| `flutter build web` | Build `1.0.0`, numéro `2` dans `build/web/version.json` |
+| Compilation Release | `flutter build ios --release --no-codesign`, puis `xcodebuild` Release avec l’équipe Apple fournie localement |
+| Signature | `codesign --verify --deep --strict` réussi, équipe identique au certificat local |
+| Installation et version | Installation `devicectl` réussie. Version installée `1.0.0`, build `2` |
+| Lancement | Réussi avec `devicectl device process launch`, hors débogueur |
+| MOB‑01 | 1 essai, 3 exécutions consécutives et 1 essai avec aperçu QuickTime, tous réussis |

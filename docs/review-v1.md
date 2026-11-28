@@ -1,69 +1,67 @@
 # Revue finale V1 — 28 novembre 2026
 
-Les deux releases Git `v1.0.0` sont préparées dans la documentation. La build iOS qualifiée porte le numéro `0.1.0+1` et le manifeste Python porte `0.1.0`. Avant le tag, décider si le numéro Git suffit ou si le numéro embarqué doit aussi passer à `1.0.0`. Dans le second cas, reconstruire et signer la build iOS, puis rejouer MOB‑01 sur iPhone.
+Les deux releases Git `v1.0.0` sont préparées. Les numéros embarqués sont alignés : `1.0.0+2` pour `demo-mobile` et `1.0.0` pour le manifeste Python de `demo-automation`. La build iOS Release correspondante a été reconstruite, signée, installée et requalifiée avec MOB‑01 sur iPhone. Le bilan de publication figure dans la [préparation de release](release-readiness-v1.md).
 
 ## Revue de l’automatisation
 
 | Point | Résultat |
 |---|---|
-| Lecture du scénario | Le test expose en français les étapes du parcours, les données fictives et les assertions. La répétition des coordonnées entre saisie et vérification rend explicites les valeurs attendues. |
-| Découpage | Les ressources regroupent session, navigation, formulaire, clients et interactions techniques. Les sélecteurs fixes et les paramètres vivent dans `variables/mobile/`. Les sélecteurs de carte sont construits près de la recherche métier par e-mail. |
-| Stratégies | Accessibility ID, XPath, prédicats iOS, chaînes de classes et filtrage d’objets WebElement par classe sont réellement utilisés. L’assertion du choix réutilise l’identifiant stable après le changement de type natif du menu. |
-| Synchronisation | Les attentes précèdent les interactions et les transitions. Le défilement iOS est borné et calculé à partir de la fenêtre. Les attributs peuvent être relus sans exiger une nouvelle visibilité. |
+| Lecture du scénario | MOB‑01 appelle un mot-clé métier par interaction : civilité, nom, prénom, e-mail, téléphone, ville, type de client, case e-mail et case SMS. Les données fictives sont des variables de la suite, y compris la civilité, le type et les préférences. |
+| Découpage | Les ressources regroupent session, navigation, formulaire, clients et interactions techniques. Les sélecteurs fixes et les paramètres vivent dans `variables/mobile/`. Les sélecteurs liés à une donnée métier sont construits dans le mot-clé avec la stratégie validée. |
+| Stratégies | Accessibility ID, XPath, prédicats iOS, chaînes de classes et filtrage d’objets WebElement par classe sont réellement utilisés. Le journal Appium de la série finale le confirme pour chaque exécution. |
+| Synchronisation | Les attentes précèdent les interactions et les transitions. Le défilement iOS est borné et calculé à partir de la fenêtre. Les cases sont lues avant tout appui. Les attributs peuvent être relus sans exiger une nouvelle visibilité. |
 | Fermeture | Le teardown prend une capture si le test échoue après l’ouverture de session. Le bloc `FINALLY` ferme les sessions même si la capture échoue. Le lanceur conserve le statut du test et arrête les processus démarrés. |
 | Portabilité | L’UDID, l’emplacement d’Appium et le répertoire des rapports sont fournis localement. Les ports en boucle locale et le bundle sont documentés. Le canal qualifié est macOS, Xcode et iPhone physique par USB. |
 
-### Corrections appliquées
+### Corrections appliquées lors de la revue Robocop
 
-Robocop 9.4.0 signalait initialement 183 diagnostics sur le périmètre Robot. Les nouveaux réglages préservent la casse française des mots-clés métier et la casse des primitives natives. Les exceptions de documentation et d’espacement du compteur sont limitées au fichier historique. Les exceptions locales de longueur du scénario et de portée test du drapeau de session préservent respectivement la lecture du parcours et la fermeture conditionnelle. Les autres diagnostics sont traités par des descriptions, des espacements cohérents et des corrections d’affectation et de variables inutilisées. La syntaxe du lanceur et le scénario historique sont restés identiques.
+Robocop 9.4.0 signalait initialement 183 diagnostics sur le périmètre Robot. Les réglages préservent la casse française des mots-clés métier et la casse des primitives natives. Les exceptions de documentation et d’espacement du compteur sont limitées au fichier historique. Les exceptions locales de longueur du scénario (`LEN04`, `LEN06`) et de portée test du drapeau de session préservent respectivement la lecture du parcours et la fermeture conditionnelle. L’exception `LEN04` a été ajoutée avec le découpage en mots-clés unitaires, car le scénario expose désormais chaque interaction.
 
-### Améliorations proposées
+### Améliorations appliquées avant release
 
-- **Ville et défilement.** Les tentatives de recherche interceptent aussi une ambiguïté ou une erreur Appium avant de réessayer. Distinguer temporairement « absent ou hors écran » d’« ambigu » permettrait d’échouer immédiatement sur un doublon. Garder la recherche par classe et le contrôle d’unicité.
-- **Diagnostic de démarrage.** La vérification HTTP de disponibilité appelle Python dans l’environnement uv. Si celui-ci est absent ou incomplet, le lanceur peut afficher une indisponibilité WDA. Un contrôle préalable de l’environnement rendrait le message plus précis.
-- **Qualification copiée.** Les références relatives aux captures et au design dans `docs/qualification-ios-v1.md` sont valides depuis `demo-mobile`. La copie dans le dépôt d’automatisation a des liens relatifs sans cible locale. Le [bilan d’automatisation](automation-mobile-v1.md) indique leur provenance.
-- **Réglage IDE.** Le fichier `.vscode/settings.json` suivi impose un gestionnaire d’environnement Python, sans chemin personnel. Confirmer que ce choix est voulu pour les contributeurs avant de conserver ce réglage dans le jalon.
+| Proposition de revue | Traitement |
+|---|---|
+| **Lisibilité pédagogique.** Une interaction de formulaire par mot-clé | Mots-clés unitaires paramétrés. `Renseigner les coordonnées du client` est conservé et enchaîne les cinq saisies. Les cases utilisent un réglage idempotent commun. |
+| **Ville et défilement.** Distinguer absent ou hors écran d’ambigu | `Localiser le champ Ville` renvoie `ABSENT`, `HORS_ECRAN` ou `VISIBLE`. Seuls les deux premiers états déclenchent un défilement. Plusieurs correspondances et les erreurs Appium échouent immédiatement avec un message explicite. La recherche par classe et le filtrage sur `name` sont conservés. |
+| **Diagnostic de démarrage.** Contrôle préalable de l’environnement | Le lanceur vérifie la configuration locale, uv, Python et les dépendances, Appium, le relais USB et WDA, avec un préfixe de catégorie par erreur. Le nettoyage par `trap` est inchangé. |
+| **Qualification copiée.** Liens relatifs sans cible locale | La copie pointe vers le design et les captures de `demo-mobile` à la release `v1.0.0`, sans dupliquer les images. |
+| **Réglage IDE.** Gestionnaire d’environnement imposé | Le gestionnaire `python-envs` est retiré. Seul `python.defaultInterpreterPath` vers `.venv` du projet est conservé, pour que RobotCode résolve AppiumLibrary depuis l’environnement verrouillé. |
+| **Versions embarquées** | `demo-mobile` passe à `1.0.0+2`, le manifeste Python à `1.0.0`. Le verrou uv ne change que pour la version du projet. |
 
 ## Contrôles et fichiers de release
 
 | Contrôle | Résultat |
 |---|---|
 | RobotCode 2.8.0 | 9 fichiers, aucune erreur ni aucun avertissement |
-| Robocop 9.4.0 | Aucun diagnostic après corrections, avec la configuration du dépôt |
-| Dry run | MOB‑01 et compteur historique réussis. Rapports locaux sous `results/review-v1/dryrun/` |
-| Verrou Python | `uv lock --check` et `uv sync --locked --offline --check` réussis. 59 paquets vérifiés, manifeste et verrou inchangés |
-| Verrou Flutter | Restauration dans un cache neuf avec `flutter pub get --enforce-lockfile` réussie. `pubspec.lock` identique octet par octet. Le cache historique ne contenait pas les fichiers d’empreinte, d’où l’avertissement de la première vérification hors ligne. |
-| Flutter 3.50.1 et Dart 3.14.0 | Analyse sans diagnostic et 8 tests réussis dans une copie temporaire. |
-| Lanceur et relais | `bash -n` et `node --check` réussis. La procédure décrit les versions, le démarrage manuel de WDA, les variables locales et les rapports |
-| Qualification physique | 3 réussites consécutives, plus un essai réussi avec QuickTime lors de la qualification précédente. La revue présente a rejoué le dry run |
-| READMEs | Relus, liens documentaires vérifiés, procédures mises à jour |
-| Contrôle de secrets | Aucun signal dans le contrôle ciblé des fichiers suivis et nouveaux candidats pour les clés, jetons courants, UDID, chemins personnels et fichiers de signature. Rapports et caches ignorés. Ce contrôle repose sur des motifs textuels et les noms des fichiers |
-| Git | Les deux dépôts étaient sur `develop` et alignés sur leurs références locales `origin/develop` avant les modifications de revue. Aucun fetch pendant la revue |
+| Robocop 9.4.0 | Aucun diagnostic avec la configuration du dépôt |
+| Dry run | MOB‑01 et compteur historique réussis. Rapports sous `results/release-v1/dryrun/` |
+| Verrou Python | `uv lock --check` et `uv sync --locked --offline --check` réussis. 59 paquets vérifiés. Seule la version `rf-hybrid-demo` change dans `uv.lock` |
+| Verrou Flutter | `flutter pub get --enforce-lockfile --offline` réussi. `pubspec.lock` identique octet par octet |
+| Flutter 3.50.1 et Dart 3.14.0 | Format sans modification, analyse sans diagnostic et 8 tests réussis |
+| Lanceur | `bash -n` réussi. Chemins d’erreur exercés hors appareil pour la configuration, uv, Python, Appium et WDA |
+| Qualification physique | Build `1.0.0+2` : 1 essai, 3 réussites consécutives et 1 essai avec aperçu QuickTime |
+| Contrôle de secrets | Aucun UDID, identifiant d’équipe, chemin personnel ni fichier de signature dans les fichiers suivis et modifiés |
+| Git | Les deux dépôts sont sur `develop`. Aucun commit, merge, tag ou push pendant la préparation |
 
-Les captures de qualification dans `demo-mobile/docs/captures/` et le projet Xcode sont des fichiers suivis. Les builds signées et les fichiers générés localement restent hors du lot de release. Les commandes de validation d’automatisation reproductibles figurent dans le [guide d’exécution](run-mobile-demo.md).
+Les commandes de validation d’automatisation reproductibles figurent dans le [guide d’exécution](run-mobile-demo.md).
 
 ## Notes de release proposées
 
 ### demo-mobile v1.0.0
 
-Première version de l’application Flutter de gestion des clients, avec création, modification, suppression par glissement et confirmation. Les données résident en mémoire et repartent de zéro au démarrage d’un nouveau processus. L’interface suit le design system Un-Quali-Fiable. Le contrat d’accessibilité iOS documente les sélecteurs, états et comportements utilisés par l’automatisation. La build Release a été qualifiée sur iPhone 14 Pro physique.
+Première version de l’application Flutter de gestion des clients, avec création, modification, suppression par glissement et confirmation. Les données résident en mémoire et repartent de zéro au démarrage d’un nouveau processus. L’interface suit le design system Un-Quali-Fiable. Le contrat d’accessibilité iOS documente les sélecteurs, états et comportements utilisés par l’automatisation. La build Release `1.0.0+2` a été qualifiée sur iPhone 14 Pro physique.
 
 ### demo-automation v1.0.0
 
-Première démonstration de Robot Framework et AppiumLibrary sur iPhone physique. MOB‑01 vérifie la création d’un client, recherche sa carte par adresse e-mail et confirme le passage du compteur de zéro à un. Le parcours illustre cinq familles de localisation iOS. Le lanceur vérifie la disponibilité de WDA, démarre le relais USB et Appium, exécute le test et conserve les rapports. WebDriverAgent se démarre manuellement depuis Xcode.
+Première démonstration de Robot Framework et AppiumLibrary sur iPhone physique. MOB‑01 expose chaque interaction du formulaire par un mot-clé métier en français, vérifie la création d’un client, recherche sa carte par adresse e-mail et confirme le passage du compteur de zéro à un. Le parcours illustre cinq familles de localisation iOS. Le lanceur contrôle l’environnement, démarre le relais USB et Appium, exécute le test, conserve les rapports et arrête ses processus. WebDriverAgent se démarre manuellement depuis Xcode.
 
 ## Opérations Git restantes
 
-| Dépôt | Commit présent dans `develop` et absent de `main` | Lot local à intégrer |
-|---|---|---|
-| `UnqualifiableDemo/demo-mobile` | `108172a` (`first commit`) | README et CHANGELOG |
-| `UnqualifiableDemo/demo-automation` | `8ff1051` (`first`) | Corrections Robocop, configuration de lint, README, CHANGELOG et documents de revue et de compatibilité |
-
-Après validation du lot et décision sur les versions embarquées, créer les commits de préparation sur `develop`. Avec accord explicite, vérifier les références distantes, intégrer les commits dans `main`, créer le tag `v1.0.0` dans chaque dépôt, puis pousser et publier les releases correspondantes.
+Voir la [préparation de release](release-readiness-v1.md#opérations-git-restantes).
 
 ## Sources intégrales pour validation pédagogique
 
-Les blocs suivants reproduisent la suite et les cinq ressources après les corrections Robocop.
+Les blocs suivants reproduisent la suite, les cinq ressources et les sélecteurs dans leur version de release.
 
 ### `tests/mobile/creation_client.robot`
 
@@ -80,33 +78,236 @@ Démontage de test    Fermer la session de l’application clients
 
 
 *** Variables ***
+${CIVILITE_CLIENT}    Mme.
 ${NOM_CLIENT}    Martin
 ${PRENOM_CLIENT}    Camille
 ${COURRIEL_CLIENT}    camille@example.test
 ${TELEPHONE_CLIENT}    0612345678
 ${VILLE_CLIENT}    Paris
+${TYPE_CLIENT}    Professionnel
+${NOTIFICATIONS_COURRIEL_CLIENT}    ${True}
+${NOTIFICATIONS_SMS_CLIENT}    ${False}
 
 
 *** Cas de test ***
-MOB-01 Créer un nouveau client    # robocop: off=LEN06
+MOB-01 Créer un nouveau client    # robocop: off=LEN04,LEN06
     [Documentation]    Vérifie la création du client et sa présence dans la liste après enregistrement.
     La liste des clients doit être vide
     Le compteur de clients doit valoir    0
     Ouvrir le formulaire de création
-    Choisir la civilité Madame
-    Renseigner les coordonnées du client
+    Sélectionner la civilité    ${CIVILITE_CLIENT}
+    Saisir le nom    ${NOM_CLIENT}
+    Saisir le prénom    ${PRENOM_CLIENT}
+    Saisir l’adresse e-mail    ${COURRIEL_CLIENT}
+    Saisir le téléphone    ${TELEPHONE_CLIENT}
+    Saisir la ville    ${VILLE_CLIENT}
+    Sélectionner le type de client    ${TYPE_CLIENT}
+    Cocher les notifications e-mail
+    Décocher les notifications SMS
+    Les coordonnées doivent être correctes
     ...    ${NOM_CLIENT}    ${PRENOM_CLIENT}    ${COURRIEL_CLIENT}    ${TELEPHONE_CLIENT}    ${VILLE_CLIENT}
-    Choisir le type Professionnel
-    Activer uniquement les notifications par e-mail
-    Les coordonnées et la civilité doivent être correctes
-    ...    ${NOM_CLIENT}    ${PRENOM_CLIENT}    ${COURRIEL_CLIENT}    ${TELEPHONE_CLIENT}    ${VILLE_CLIENT}
+    La civilité doit être sélectionnée    ${CIVILITE_CLIENT}
     Enregistrer le client
     L’enregistrement doit être confirmé
     Revenir à la liste des clients
     ${id}=    Retrouver le client par son adresse e-mail    ${COURRIEL_CLIENT}
-    La carte doit afficher les informations du client
-    ...    ${id}    Mme. ${PRENOM_CLIENT} ${NOM_CLIENT}    ${COURRIEL_CLIENT}    ${TELEPHONE_CLIENT}    ${VILLE_CLIENT}
+    La carte doit afficher l’identité du client
+    ...    ${id}    ${CIVILITE_CLIENT} ${PRENOM_CLIENT} ${NOM_CLIENT}    ${COURRIEL_CLIENT}
+    La carte doit afficher les coordonnées du client
+    ...    ${id}    ${TYPE_CLIENT}    ${TELEPHONE_CLIENT}    ${VILLE_CLIENT}
+    La carte doit afficher les préférences de communication
+    ...    ${id}    ${NOTIFICATIONS_COURRIEL_CLIENT}    ${NOTIFICATIONS_SMS_CLIENT}
     Le compteur de clients doit valoir    1
+```
+
+### `resources/mobile/formulaire.resource`
+
+```robotframework
+Language: fr
+
+*** Paramètres ***
+Documentation    Mots-clés du parcours clients (formulaire).
+Bibliothèque    Collections
+Ressource    interactions.resource
+
+
+*** Mots-clés ***
+Sélectionner la civilité
+    [Documentation]    Sélectionne la civilité par son libellé (Mme. ou M.) et vérifie l’état de la radio.
+    [Arguments]    ${civilite}
+    ${selecteur}=    Construire le sélecteur de civilité    ${civilite}
+    Appuyer sur le contrôle visible    ${selecteur}
+    Wait Until Keyword Succeeds    ${ATTENTE_MOBILE}    250ms
+    ...    Contrôler un état binaire    ${selecteur}    selected    ${True}
+
+Saisir le nom
+    [Documentation]    Saisit le nom par Accessibility ID.
+    [Arguments]    ${nom}
+    Saisir dans un champ    ${CHAMP_NOM}    ${nom}
+
+Saisir le prénom
+    [Documentation]    Saisit le prénom par XPath.
+    [Arguments]    ${prenom}
+    Saisir dans un champ    ${CHAMP_PRENOM}    ${prenom}
+
+Saisir l’adresse e-mail
+    [Documentation]    Saisit l’adresse e-mail par prédicat iOS.
+    [Arguments]    ${courriel}
+    Saisir dans un champ    ${CHAMP_COURRIEL}    ${courriel}
+
+Saisir le téléphone
+    [Documentation]    Saisit le téléphone par chaîne de classes.
+    [Arguments]    ${telephone}
+    Saisir dans un champ    ${CHAMP_TELEPHONE}    ${telephone}
+
+Saisir la ville
+    [Documentation]    Saisit la ville dans le champ obtenu par classe et filtrage, puis ferme le clavier.
+    [Arguments]    ${ville}
+    ${champ}=    Atteindre le champ Ville
+    Clear Text    ${champ}
+    Input Text    ${champ}    ${ville}
+    Fermer le clavier par défilement
+
+Sélectionner le type de client
+    [Documentation]    Ouvre le menu par chaîne de classes, choisit l’option par libellé
+    ...    et relit le choix par identifiant.
+    [Arguments]    ${type}
+    ${litteral}=    Convertir en littéral de prédicat    ${type}
+    VAR    ${option}=    predicate=label == ${litteral}
+    Atteindre un contrôle par défilement    ${MENU_TYPE_VIDE}
+    Appuyer sur le contrôle visible    ${MENU_TYPE_VIDE}
+    Appuyer sur le contrôle visible    ${option}
+    Contrôler un attribut textuel    ${MENU_TYPE}    value    ${type}
+
+Cocher les notifications e-mail
+    [Documentation]    Coche la case e-mail si elle ne l’est pas déjà.
+    Définir l’état d’une case    ${NOTIFICATIONS_MAIL}    ${True}
+
+Décocher les notifications e-mail
+    [Documentation]    Décoche la case e-mail si elle est cochée.
+    Définir l’état d’une case    ${NOTIFICATIONS_MAIL}    ${False}
+
+Cocher les notifications SMS
+    [Documentation]    Coche la case SMS si elle ne l’est pas déjà.
+    Définir l’état d’une case    ${NOTIFICATIONS_SMS}    ${True}
+
+Décocher les notifications SMS
+    [Documentation]    Décoche la case SMS si elle est cochée.
+    Définir l’état d’une case    ${NOTIFICATIONS_SMS}    ${False}
+
+Renseigner les coordonnées du client
+    [Documentation]    Enchaîne les cinq saisies unitaires des coordonnées.
+    [Arguments]    ${nom}    ${prenom}    ${courriel}    ${telephone}    ${ville}
+    Saisir le nom    ${nom}
+    Saisir le prénom    ${prenom}
+    Saisir l’adresse e-mail    ${courriel}
+    Saisir le téléphone    ${telephone}
+    Saisir la ville    ${ville}
+
+Les coordonnées doivent être correctes
+    [Documentation]    Remonte en haut du formulaire et relit les cinq champs après saisie.
+    [Arguments]    ${nom}    ${prenom}    ${courriel}    ${telephone}    ${ville}
+    Défiler dans le formulaire    35    70
+    Lire et comparer le texte    ${CHAMP_NOM}    value    ${nom}
+    Lire et comparer le texte    ${CHAMP_PRENOM}    value    ${prenom}
+    Lire et comparer le texte    ${CHAMP_COURRIEL}    value    ${courriel}
+    Lire et comparer le texte    ${CHAMP_TELEPHONE}    value    ${telephone}
+    La ville saisie doit être    ${ville}
+
+La ville saisie doit être
+    [Documentation]    Relit la valeur du champ Ville présent dans l’arbre, sans exiger sa visibilité.
+    [Arguments]    ${ville}
+    ${etat}    ${champ}=    Localiser le champ Ville
+    Should Not Be Equal    ${etat}    ABSENT    Champ ${NOM_CHAMP_VILLE} absent de l’arbre.
+    Lire et comparer le texte    ${champ}    value    ${ville}
+
+La civilité doit être sélectionnée
+    [Documentation]    Relit l’état de la radio correspondant au libellé de civilité.
+    [Arguments]    ${civilite}
+    ${selecteur}=    Construire le sélecteur de civilité    ${civilite}
+    Contrôler un état binaire    ${selecteur}    selected    ${True}
+
+Construire le sélecteur de civilité
+    [Documentation]    Associe le libellé de civilité à son identifiant dans un prédicat iOS.
+    [Arguments]    ${civilite}
+    Dictionary Should Contain Key    ${IDENTIFIANTS_CIVILITE}    ${civilite}
+    ...    Civilité inconnue : ${civilite}. Valeurs possibles : ${{ ', '.join($IDENTIFIANTS_CIVILITE) }}.
+    ${litteral}=    Convertir en littéral de prédicat    ${civilite}
+    RETURN    predicate=name == "${IDENTIFIANTS_CIVILITE}[${civilite}]" AND label == ${litteral}
+
+Définir l’état d’une case
+    [Documentation]    Lit l’état courant, appuie seulement s’il diffère et vérifie l’état obtenu.
+    [Arguments]    ${selecteur}    ${coche}
+    Atteindre un contrôle par défilement    ${selecteur}
+    ${actuel}=    Lire un état binaire    ${selecteur}    value
+    IF    $actuel != $coche    Click Element    ${selecteur}
+    Wait Until Keyword Succeeds    ${ATTENTE_MOBILE}    250ms
+    ...    Contrôler un état binaire    ${selecteur}    value    ${coche}
+
+Saisir dans un champ
+    [Documentation]    Affiche le champ avant d’y saisir le texte.
+    [Arguments]    ${selecteur}    ${texte}
+    Atteindre un contrôle par défilement    ${selecteur}
+    Input Text    ${selecteur}    ${texte}
+
+Atteindre le champ Ville
+    [Documentation]    Défile au plus quatre fois tant que le champ Ville est absent ou hors écran.
+    ...    Une ambiguïté ou une erreur Appium interrompt la recherche sans défilement supplémentaire.
+    VAR    ${etat}=    ABSENT
+    FOR    ${tentative}    IN RANGE    5
+        ${etat}    ${champ}=    Localiser le champ Ville
+        IF    $etat == 'VISIBLE'    RETURN    ${champ}
+        IF    ${tentative} < 4    Défiler dans le formulaire
+    END
+    Fail    Champ ${NOM_CHAMP_VILLE} toujours ${etat} après 4 défilements.
+
+Localiser le champ Ville
+    [Documentation]    Classe le résultat de la recherche par classe et filtrage.
+    ...    Renvoie ABSENT, HORS_ECRAN ou VISIBLE avec le champ. Échoue si plusieurs champs correspondent
+    ...    ou si la communication avec Appium échoue.
+    ${correspondances}=    Filtrer les champs texte par nom    ${NOM_CHAMP_VILLE}
+    ${nombre}=    Get Length    ${correspondances}
+    IF    $nombre == 0    RETURN    ABSENT    ${None}
+    IF    $nombre > 1
+        Fail    ${nombre} champs ${NOM_CHAMP_VILLE} trouvés : sélection ambiguë, recherche interrompue.
+    END
+    VAR    ${champ}=    ${correspondances}[0]
+    TRY
+        ${visible}=    Get Element Attribute    ${champ}    visible
+    EXCEPT    AS    ${erreur}
+        Fail    Erreur de communication Appium pendant la lecture du champ ${NOM_CHAMP_VILLE} : ${erreur}
+    END
+    IF    str($visible).strip().lower() in ('true', '1')    RETURN    VISIBLE    ${champ}
+    RETURN    HORS_ECRAN    ${champ}
+
+Filtrer les champs texte par nom
+    [Documentation]    Recherche les champs texte par classe et conserve ceux dont le nom est exact.
+    ...    Une erreur Appium est signalée comme telle et n’est jamais assimilée à une absence.
+    [Arguments]    ${nom_attendu}
+    VAR    ${correspondances}=    ${{ [] }}
+    TRY
+        ${champs}=    Get Webelements    ${CHAMPS_TEXTE}
+        FOR    ${champ}    IN    @{champs}
+            ${nom}=    Get Element Attribute    ${champ}    name
+            IF    $nom == $nom_attendu    Append To List    ${correspondances}    ${champ}
+        END
+    EXCEPT    AS    ${erreur}
+        Fail    Erreur de communication Appium pendant la recherche du champ ${nom_attendu} : ${erreur}
+    END
+    RETURN    ${correspondances}
+
+Fermer le clavier par défilement
+    [Documentation]    Ferme le clavier iOS par un geste si nécessaire.
+    ${affiche}=    Is Keyboard Shown
+    IF    $affiche
+        Défiler dans le formulaire
+        Wait Until Keyword Succeeds    ${ATTENTE_MOBILE}    250ms    Vérifier que le clavier est fermé
+    END
+
+Vérifier que le clavier est fermé
+    [Documentation]    Contrôle l’absence du clavier iOS.
+    ${affiche}=    Is Keyboard Shown
+    Should Be Equal    ${affiche}    ${False}
 ```
 
 ### `resources/mobile/clients.resource`
@@ -135,7 +336,7 @@ Le compteur de clients doit valoir
 Retrouver le client par son adresse e-mail
     [Documentation]    Renvoie le suffixe du nœud e-mail trouvé par prédicat.
     [Arguments]    ${courriel}
-    ${litteral}=    Evaluate    json.dumps($courriel, ensure_ascii=False)    modules=json
+    ${litteral}=    Convertir en littéral de prédicat    ${courriel}
     VAR    ${selecteur}=    predicate=name BEGINSWITH "${PREFIXE_COURRIEL_CLIENT}" AND label == ${litteral}
     Attendre la visibilité du contrôle    ${selecteur}
     ${elements}=    Get Webelements    ${selecteur}
@@ -146,125 +347,43 @@ Retrouver le client par son adresse e-mail
     Should Not Be Empty    ${id}
     RETURN    ${id}
 
-La carte doit afficher les informations du client
-    [Documentation]    Vérifie le nom, l’e-mail et le résumé de la carte.
-    [Arguments]    ${id}    ${nom_complet}    ${courriel}    ${telephone}    ${ville}
-    VAR    ${carte}=    xpath=//*[@name="client_card_${id}"]
-    Attendre la visibilité du contrôle    ${carte}
+La carte doit afficher l’identité du client
+    [Documentation]    Vérifie la carte, le nom complet et l’e-mail affichés pour l’identifiant.
+    [Arguments]    ${id}    ${nom_complet}    ${courriel}
+    Attendre la visibilité du contrôle    xpath=//*[@name="client_card_${id}"]
     Contrôler un attribut textuel    accessibility_id=client_name_${id}    value    ${nom_complet}
     Contrôler un attribut textuel    accessibility_id=client_email_${id}    value    ${courriel}
-    ${details}=    Get Element Attribute    ${carte}    label
-    Should Contain    ${details}    PROFESSIONNEL
+
+La carte doit afficher les coordonnées du client
+    [Documentation]    Vérifie le type en majuscules, le téléphone et la ville dans le résumé de la carte.
+    [Arguments]    ${id}    ${type}    ${telephone}    ${ville}
+    ${details}=    Lire le résumé de la carte    ${id}
+    ${type_affiche}=    Convert To Upper Case    ${type}
+    Should Contain    ${details}    ${type_affiche}
     Should Contain    ${details}    ${telephone}
     Should Contain    ${details}    ${ville}
-    Should Contain    ${details}    Notifications par e-mail : oui
-    Should Contain    ${details}    Notifications par SMS : non
-```
 
-### `resources/mobile/formulaire.resource`
+La carte doit afficher les préférences de communication
+    [Documentation]    Vérifie les préférences e-mail et SMS (« oui » ou « non ») dans le résumé de la carte.
+    [Arguments]    ${id}    ${notifications_courriel}    ${notifications_sms}
+    ${details}=    Lire le résumé de la carte    ${id}
+    ${courriel_affiche}=    Libellé d’une préférence    ${notifications_courriel}
+    ${sms_affiche}=    Libellé d’une préférence    ${notifications_sms}
+    Should Contain    ${details}    Notifications par e-mail : ${courriel_affiche}
+    Should Contain    ${details}    Notifications par SMS : ${sms_affiche}
 
-```robotframework
-Language: fr
+Lire le résumé de la carte
+    [Documentation]    Renvoie le libellé de la carte, qui regroupe type, coordonnées et préférences.
+    [Arguments]    ${id}
+    ${details}=    Get Element Attribute    xpath=//*[@name="client_card_${id}"]    label
+    RETURN    ${details}
 
-*** Paramètres ***
-Documentation    Mots-clés du parcours clients (formulaire).
-Bibliothèque    Collections
-Ressource    interactions.resource
-
-
-*** Mots-clés ***
-Choisir la civilité Madame
-    [Documentation]    Sélectionne Mme. et vérifie l’état de la radio.
-    Appuyer sur le contrôle visible    ${CIVILITE_MME}
-    Wait Until Keyword Succeeds    ${ATTENTE_MOBILE}    250ms
-    ...    Contrôler un état binaire    ${CIVILITE_MME}    selected    ${True}
-
-Renseigner les coordonnées du client
-    [Documentation]    Saisit les cinq champs avec les stratégies du parcours.
-    [Arguments]    ${nom}    ${prenom}    ${courriel}    ${telephone}    ${ville}
-    Saisir dans un champ    ${CHAMP_NOM}    ${nom}
-    Saisir dans un champ    ${CHAMP_PRENOM}    ${prenom}
-    Saisir dans un champ    ${CHAMP_COURRIEL}    ${courriel}
-    Saisir dans un champ    ${CHAMP_TELEPHONE}    ${telephone}
-    ${champ}=    Atteindre le champ Ville
-    Clear Text    ${champ}
-    Input Text    ${champ}    ${ville}
-    Fermer le clavier par défilement
-
-Les coordonnées et la civilité doivent être correctes
-    [Documentation]    Relit les attributs après saisie et sélection.
-    [Arguments]    ${nom}    ${prenom}    ${courriel}    ${telephone}    ${ville}
-    Défiler dans le formulaire    35    70
-    Contrôler un état binaire    ${CIVILITE_MME}    selected    ${True}
-    Lire et comparer le texte    ${CHAMP_NOM}    value    ${nom}
-    Lire et comparer le texte    ${CHAMP_PRENOM}    value    ${prenom}
-    Lire et comparer le texte    ${CHAMP_COURRIEL}    value    ${courriel}
-    Lire et comparer le texte    ${CHAMP_TELEPHONE}    value    ${telephone}
-    ${champ}=    Trouver le champ Ville
-    Lire et comparer le texte    ${champ}    value    ${ville}
-
-Choisir le type Professionnel
-    [Documentation]    Ouvre le menu par chaîne de classes et relit le choix par identifiant.
-    Atteindre un contrôle par défilement    ${MENU_TYPE_VIDE}
-    Appuyer sur le contrôle visible    ${MENU_TYPE_VIDE}
-    Appuyer sur le contrôle visible    ${PROFESSIONNEL}
-    Contrôler un attribut textuel    ${MENU_TYPE}    value    Professionnel
-
-Activer uniquement les notifications par e-mail
-    [Documentation]    Active l’e-mail et vérifie que le SMS reste désactivé.
-    Atteindre un contrôle par défilement    ${NOTIFICATIONS_MAIL}
-    ${active}=    Lire un état binaire    ${NOTIFICATIONS_MAIL}    value
-    IF    not $active    Click Element    ${NOTIFICATIONS_MAIL}
-    Wait Until Keyword Succeeds    ${ATTENTE_MOBILE}    250ms
-    ...    Contrôler un état binaire    ${NOTIFICATIONS_MAIL}    value    ${True}
-    Atteindre un contrôle par défilement    ${NOTIFICATIONS_SMS}
-    Contrôler un état binaire    ${NOTIFICATIONS_SMS}    value    ${False}
-
-Saisir dans un champ
-    [Documentation]    Affiche le champ avant d’y saisir le texte.
-    [Arguments]    ${selecteur}    ${texte}
-    Atteindre un contrôle par défilement    ${selecteur}
-    Input Text    ${selecteur}    ${texte}
-
-Atteindre le champ Ville
-    [Documentation]    Fait défiler le formulaire jusqu’au champ Ville visible.
-    FOR    ${_}    IN RANGE    4
-        ${visible}    ${champ}=    Run Keyword And Ignore Error    Trouver le champ Ville visible
-        IF    $visible == 'PASS'    RETURN    ${champ}
-        Défiler dans le formulaire
-    END
-    ${champ}=    Trouver le champ Ville visible
-    RETURN    ${champ}
-
-Trouver le champ Ville visible
-    [Documentation]    Renvoie le champ Ville après contrôle de sa visibilité.
-    ${ville}=    Trouver le champ Ville
-    Contrôler un état binaire    ${ville}    visible    ${True}
-    RETURN    ${ville}
-
-Trouver le champ Ville
-    [Documentation]    Filtre les champs texte par nom et exige un résultat unique.
-    ${champs}=    Get Webelements    ${CHAMPS_TEXTE}
-    VAR    ${correspondances}=    ${{ [] }}
-    FOR    ${champ}    IN    @{champs}
-        ${nom}=    Get Element Attribute    ${champ}    name
-        IF    $nom == $NOM_CHAMP_VILLE    Append To List    ${correspondances}    ${champ}
-    END
-    ${ville}=    Exiger un seul élément    ${correspondances}    ${NOM_CHAMP_VILLE}
-    RETURN    ${ville}
-
-Fermer le clavier par défilement
-    [Documentation]    Ferme le clavier iOS par un geste si nécessaire.
-    ${affiche}=    Is Keyboard Shown
-    IF    $affiche
-        Défiler dans le formulaire
-        Wait Until Keyword Succeeds    ${ATTENTE_MOBILE}    250ms    Vérifier que le clavier est fermé
-    END
-
-Vérifier que le clavier est fermé
-    [Documentation]    Contrôle l’absence du clavier iOS.
-    ${affiche}=    Is Keyboard Shown
-    Should Be Equal    ${affiche}    ${False}
+Libellé d’une préférence
+    [Documentation]    Traduit une préférence booléenne en « oui » ou « non » comme sur la carte.
+    [Arguments]    ${active}
+    Should Be True    isinstance($active, bool)    Préférence booléenne attendue : ${active}.
+    IF    $active    RETURN    oui
+    RETURN    non
 ```
 
 ### `resources/mobile/interactions.resource`
@@ -337,6 +456,12 @@ Atteindre un contrôle par défilement
         Défiler dans le formulaire
     END
     Attendre la visibilité du contrôle    ${selecteur}
+
+Convertir en littéral de prédicat
+    [Documentation]    Entoure le texte de guillemets et échappe les caractères spéciaux pour un prédicat iOS.
+    [Arguments]    ${texte}
+    ${litteral}=    Evaluate    json.dumps($texte, ensure_ascii=False)    modules=json
+    RETURN    ${litteral}
 
 Exiger un seul élément
     [Documentation]    Renvoie le résultat unique ou échoue avec le contexte.
@@ -411,4 +536,35 @@ Fermer la session de l’application clients
     FINALLY
         Close All Applications
     END
+```
+
+### `variables/mobile/locators.resource`
+
+```robotframework
+Language: fr
+
+*** Paramètres ***
+Documentation    Sélecteurs natifs iOS utilisés par MOB-01.
+
+
+*** Variables ***
+${COMPTEUR_CLIENTS}    accessibility_id=clients_count
+${LISTE_VIDE}          accessibility_id=empty_clients_message
+${NOUVEAU_CLIENT}     accessibility_id=new_client_button
+${FORMULAIRE_CLIENT}  accessibility_id=client_form
+&{IDENTIFIANTS_CIVILITE}    Mme.=civility_female_radio    M.=civility_male_radio
+${CHAMP_NOM}                accessibility_id=lastname_input
+${CHAMP_PRENOM}             xpath=//XCUIElementTypeTextField[@name="firstname_input"]
+${CHAMP_COURRIEL}           predicate=type == "XCUIElementTypeTextField" AND name == "email_input"
+${CHAMP_TELEPHONE}          chain=**/XCUIElementTypeTextField[`name == "phone_input"`]
+${CHAMPS_TEXTE}       class=XCUIElementTypeTextField
+${NOM_CHAMP_VILLE}    city_input
+${MENU_TYPE_VIDE}     chain=**/XCUIElementTypeButton[`name == "customer_type_dropdown"`]
+${MENU_TYPE}          accessibility_id=customer_type_dropdown
+${NOTIFICATIONS_MAIL}    accessibility_id=email_notifications_checkbox
+${NOTIFICATIONS_SMS}     xpath=//XCUIElementTypeSwitch[@name="sms_notifications_checkbox"]
+${ENREGISTRER}        accessibility_id=save_client_button
+${CONFIRMATION}       accessibility_id=success_message
+${RETOUR_CLIENTS}     accessibility_id=back_to_clients_button
+${PREFIXE_COURRIEL_CLIENT}    client_email_
 ```
